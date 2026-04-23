@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Créer un cours</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <h1 class="auth-title">Créer un cours</h1>
+      <p class="auth-subtitle">Entrez le titre de la leçon</p>
+
+      <div id="message" class="message hidden"></div>
+
+      <form id="lesson-form" class="auth-form">
+        <div class="form-group">
+          <label for="title">Titre de la leçon</label>
+          <div class="input-wrapper">
+            <span class="input-icon">📘</span>
+            <input type="text" id="title" placeholder="Ex: Introduction à Java" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submit-btn">
+          <span class="btn-text">Générer le cours</span>
+          <span class="btn-loader hidden">⟳</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+<script>
+const PROXY = 'https://cors-anywhere.herokuapp.com/';
+const COURSE_URL =
+  "https://fusion-ai-api.medifus.dev/webhooks/webhook-wlmkjo7v54l7me06m5k9bo1q/title";
+
+function showMessage(text, type) {
+  const el = document.getElementById("message");
+  el.textContent = text;
+  el.className = `message ${type}`;
+  el.classList.remove("hidden");
+}
+
+document.getElementById("lesson-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const title = document.getElementById("title").value.trim();
+
+  if (!title) return;
+
+  console.log("Sending request for title:", title);
+
+  const btn = document.getElementById("submit-btn");
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(PROXY + COURSE_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ title }) // ✅ correct payload
+    });
+
+    // IMPORTANT: parse JSON response
+    const data = await res.json();
+    console.log("API Response:", data);
+
+    // store the course data
+    localStorage.setItem("course", JSON.stringify(data));
+
+    showMessage("Cours envoyé avec succès", "success");
+
+    setTimeout(() => {
+      window.location.href = "dashboard.html";
+    }, 800);
+
+  } catch (err) {
+    console.error(err);
+    showMessage("Erreur serveur ou CORS", "error");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// Ensure button is enabled on page load
+document.getElementById('submit-btn').disabled = false;
+</script>
+</body>
+</html>

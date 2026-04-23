@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Cours</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: auto;
+      padding: 40px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      background: #38bdf8;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: black;
+      font-weight: bold;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #38bdf8;
+    }
+
+    .content {
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: #e2e8f0;
+      font-size: 14px;
+    }
+
+    .empty {
+      text-align: center;
+      margin-top: 80px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <div class="header">
+      <h1>📊 Dashboard Cours</h1>
+      <button class="btn" onclick="goBack()">+ Nouveau cours</button>
+    </div>
+
+    <div id="dashboard"></div>
+
+  </div>
+
+  <script>
+function goBack() {
+  window.location.href = "title.html";
+}
+
+const container = document.getElementById("dashboard");
+
+let data = null;
+
+try {
+  data = JSON.parse(localStorage.getItem("course"));
+} catch (e) {
+  data = null;
+}
+
+console.log("LOCAL DATA:", data);
+
+if (!data) {
+  container.innerHTML = `<div class="empty"><h2>Aucun cours trouvé</h2></div>`;
+}
+
+// ✅ CASE 1: courses array
+else if (Array.isArray(data.courses)) {
+  container.innerHTML = data.courses
+    .filter(c => c && c.title && c.cours)
+    .map(c => `
+      <div class="card" style="margin-bottom:20px;">
+        <div class="title">${c.title}</div>
+        <div class="content">${c.cours}</div>
+      </div>
+    `).join("");
+}
+
+// ✅ CASE 2: fallback single
+else if (data.title && data.cours) {
+  container.innerHTML = `
+    <div class="card">
+      <div class="title">${data.title}</div>
+      <div class="content">${data.cours}</div>
+    </div>
+  `;
+}
+
+// ❌ DEBUG CASE
+else {
+  container.innerHTML = `
+    <div class="empty">
+      <h2>Données invalides</h2>
+      <pre>${JSON.stringify(data, null, 2)}</pre>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
